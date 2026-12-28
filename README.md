@@ -43,3 +43,35 @@ Config file format (INI):
       format specifier.
     - Comments: Lines starting with # or ; are ignored.
 `
+
+## The sentence needs `{Arg01}`, not `%g`
+
+Patching the plugin is only half of the fix. The patched script passes the number, but the sentence in your
+Magic Loader JSON file decides where it appears. The remaster does not use `%g` or `%.0f` there, so the player
+sees the code itself: "I have %g."
+
+Write `{Arg01}` where the number goes:
+
+| Where | Content |
+|---|---|
+| Script source in the CS | `Message "LOC_SC_zOOODragonborneScript_Ihavekille %.0f", sShamanDeadCount` |
+| Compiled script after the patch | `LOC_SC_zOOODragonborneScript_Ihavekilled0_01`, plus the variable |
+| Magic Loader JSON | `I have killed {Arg01}\|obvArgDecimals(0) tribal shamans.` |
+
+The JSON entry, ready to copy:
+
+```json
+{
+  "Plugin": "YourPlugin.esp",
+  "NewStrings": {
+    "LOC_SC_zOOODragonborneScript_Ihavekilled0_01": "I have killed {Arg01}|obvArgDecimals(0) tribal shamans."
+  }
+}
+```
+
+- `|obvArgDecimals(n)` directly after the placeholder sets the number of decimals. Use `0` for whole numbers.
+- A second variable is `{Arg02}`. The base game does this too: `Chance is {Arg01} and Disease is {Arg02}`.
+- It works the same way in `Message` and in `MessageBox`, also when the box has buttons.
+
+If your message shows `%g` or `%.0f` in game, and the compiled script already has the full key, the plugin is fine.
+Only the sentence in the JSON file needs the change.
